@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', 'Vazirmatn', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Whiteboard Surface Presets */
+.wb-surface-plain {
+  background-color: #ffffff;
+}
+
+.wb-surface-grid {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+    linear-gradient(to right, rgba(100, 116, 139, 0.42) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.42) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+.wb-surface-lined {
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.24) 1px, transparent 1px);
+  background-size: 100% 34px;
+}
+
+.wb-surface-dotted {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.45) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+.wb-surface-chalkboard {
+  background-color: #143326;
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 255, 255, 0.04) 0%, transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+.wb-surface-coordinate {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.55) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

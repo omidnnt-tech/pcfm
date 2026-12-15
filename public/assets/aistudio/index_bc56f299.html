@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کلاس آنلاین | سامانه آموزش مجازی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== صفحه ورود و ثبت‌نام ==================== -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-header">
+      <div class="brand-logo">🎓</div>
+      <h1>سامانه کلاس آنلاین</h1>
+      <p>پلتفرم آموزش زنده با تخته سفید هوشمند، اشتراک فایل و مدیریت کلاس</p>
+    </div>
+
+    <div class="auth-grid">
+      <!-- کارت دانش‌آموز -->
+      <div class="auth-card student-card">
+        <div class="card-badge student-badge">بخش دانش‌آموزان</div>
+        <div class="tab-switch">
+          <button class="tab-btn active" data-target="student-login">ورود دانش‌آموز</button>
+          <button class="tab-btn" data-target="student-register">ثبت‌نام دانش‌آموز</button>
+        </div>
+
+        <form id="student-login" class="auth-form active">
+          <label>نام کاربری</label>
+          <input type="text" name="username" required placeholder="مثال: ali123" />
+          <label>رمز عبور</label>
+          <input type="password" name="password" required placeholder="••••••" />
+          <button type="submit" class="btn btn-primary full">ورود به پنل دانش‌آموز</button>
+        </form>
+
+        <form id="student-register" class="auth-form">
+          <label>نام و نام خانوادگی</label>
+          <input type="text" name="name" required placeholder="مثال: علی رضایی" />
+          <label>نام کاربری</label>
+          <input type="text" name="username" required placeholder="فقط حروف انگلیسی و عدد" />
+          <label>رمز عبور</label>
+          <input type="password" name="password" required minlength="4" placeholder="حداقل ۴ کاراکتر" />
+          <button type="submit" class="btn btn-primary full">ساخت حساب دانش‌آموز</button>
+        </form>
+      </div>
+
+      <!-- کارت معلم -->
+      <div class="auth-card teacher-card">
+        <div class="card-badge teacher-badge">بخش اساتید و معلمان</div>
+        <div class="tab-switch">
+          <button class="tab-btn active" data-target="teacher-login">ورود معلم</button>
+          <button class="tab-btn" data-target="teacher-register">ثبت‌نام معلم</button>
+        </div>
+
+        <form id="teacher-login" class="auth-form active">
+          <label>نام کاربری معلم</label>
+          <input type="text" name="username" required placeholder="نام کاربری معلم" />
+          <label>رمز عبور</label>
+          <input type="password" name="password" required placeholder="••••••" />
+          <button type="submit" class="btn btn-teacher full">ورود به پنل معلم</button>
+        </form>
+
+        <form id="teacher-register" class="auth-form">
+          <label>نام و نام خانوادگی معلم</label>
+          <input type="text" name="name" required placeholder="مثال: استاد محمدی" />
+          <label>نام کاربری</label>
+          <input type="text" name="username" required placeholder="نام کاربری یکتا" />
+          <label>رمز عبور</label>
+          <input type="password" name="password" required minlength="4" placeholder="حداقل ۴ کاراکتر" />
+          <label>کد دعوت مدیریت (فقط مخصوص اساتید)</label>
+          <input type="password" name="teacherCode" required placeholder="کد دریافتی از مدیر سایت" />
+          <small class="hint-text">🔒 دانش‌آموزان بدون داشتن کد محرمانه مدیریت نمی‌توانند به‌عنوان معلم ثبت‌نام کنند.</small>
+          <button type="submit" class="btn btn-teacher full">ثبت‌نام به عنوان معلم</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-entry-box">
+      <button id="open-admin-login-btn" class="btn btn-ghost">⚙️ ورود به پنل مدیر کل</button>
+    </div>
+
+    <!-- مودال ورود مدیر -->
+    <div id="admin-login-modal" class="modal hidden">
+      <div class="modal-box">
+        <h3>ورود به پنل مدیریت کل</h3>
+        <form id="admin-login-form">
+          <label>رمز عبور مدیر</label>
+          <input type="password" id="admin-pass-input" required placeholder="رمز پنل مدیر را وارد کنید" />
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary">ورود</button>
+            <button type="button" id="close-admin-login" class="btn btn-ghost">انصراف</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== داشبورد معلم و دانش‌آموز ==================== -->
+  <section id="dashboard-view" class="dashboard hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span>🎓 سامانه کلاس آنلاین</span>
+        <span id="dash-user-badge" class="pill"></span>
+      </div>
+      <button id="logout-btn" class="btn btn-danger-outline">خروج از حساب</button>
+    </header>
+
+    <!-- پنل دانش‌آموز -->
+    <div id="student-dash" class="dash-content hidden">
+      <div class="join-box">
+        <h2>ورود به کلاس زنده</h2>
+        <p>کد ۷ رقمی که معلم به شما داده است را وارد کنید:</p>
+        <form id="student-join-form" class="join-form">
+          <input type="text" id="join-code-input" maxlength="7" pattern="\d{7}" required placeholder="مثلاً 4829105" />
+          <button type="submit" class="btn btn-primary">ورود به کلاس</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- پنل معلم -->
+    <div id="teacher-dash" class="dash-content hidden">
+      <div class="create-class-box">
+        <h2>ساخت کلاس جدید</h2>
+        <form id="create-class-form" class="join-form">
+          <input type="text" id="new-class-title" required placeholder="عنوان کلاس (مثلاً: ریاضی نهم)" />
+          <button type="submit" class="btn btn-teacher">ساخت کلاس و دریافت کد ۷ رقمی</button>
+        </form>
+      </div>
+
+      <div class="classes-list-box">
+        <h3>کلاس‌های من</h3>
+        <div id="teacher-classes-list" class="classes-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== پنل مدیر کل ==================== -->
+  <section id="admin-view" class="dashboard hidden">
+    <header class="topbar admin-topbar">
+      <div class="topbar-title">
+        <span>👑 پنل مدیریت کل سیستم</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="admin-refresh-btn" class="btn btn-ghost">🔄 بروزرسانی</button>
+        <button id="admin-logout-btn" class="btn btn-danger-outline">خروج</button>
+      </div>
+    </header>
+
+    <div class="admin-container">
+      <div class="admin-card">
+        <h3>🔑 تنظیمات کد دعوت معلم</h3>
+        <p>برای جلوگیری از ثبت‌نام دانش‌آموز به عنوان معلم، ثبت‌نام معلم‌ها نیازمند این کد است:</p>
+        <form id="admin-invite-form" class="inline-form">
+          <input type="text" id="admin-invite-input" required />
+          <button type="submit" class="btn btn-primary">ذخیره کد جدید</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>➕ ساخت مستقیم کاربر (معلم یا دانش‌آموز)</h3>
+        <form id="admin-create-user-form" class="inline-form wrap">
+          <input type="text" name="name" required placeholder="نام و نام خانوادگی" />
+          <input type="text" name="username" required placeholder="نام کاربری" />
+          <input type="password" name="password" required placeholder="رمز عبور" />
+          <select name="role">
+            <option value="teacher">معلم</option>
+            <option value="student">دانش‌آموز</option>
+          </select>
+          <button type="submit" class="btn btn-teacher">ایجاد کاربر</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>👨‍🏫 لیست معلمان و دانش‌آموزان (<span id="admin-users-count">0</span>)</h3>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>نام</th>
+                <th>نام کاربری</th>
+                <th>نقش</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>🏫 لیست تمام کلاس‌ها (<span id="admin-classes-count">0</span>)</h3>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>عنوان کلاس</th>
+                <th>کد ۷ رقمی</th>
+                <th>معلم</th>
+                <th>آنلاین</th>
+                <th>بن‌شده‌ها</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-classes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== محیط کلاس آنلاین (شبیه BigBlueButton) ==================== -->
+  <section id="classroom-view" class="bbb-layout hidden">
+    <!-- هدر بالای کلاس -->
+    <header class="bbb-header">
+      <div class="bbb-class-info">
+        <span class="live-dot"></span>
+        <strong id="room-title">کلاس آنلاین</strong>
+        <span class="code-chip" id="room-code-chip">کد: -------</span>
+      </div>
+      <div class="bbb-header-actions">
+        <button id="btn-record-class" class="btn btn-record hidden">⏺️ ضبط کلاس روی کامپیوتر</button>
+        <span id="record-timer" class="record-timer hidden">REC 00:00</span>
+        <button id="btn-leave-room" class="btn btn-danger">خروج از کلاس</button>
+      </div>
+    </header>
+
+    <!-- بدنه اصلی کلاس -->
+    <div class="bbb-main">
+      <!-- سایدبار راست: اعضا + چت -->
+      <aside class="bbb-sidebar">
+        <div class="sidebar-panel users-panel">
+          <div class="panel-header">
+            <span>👥 لیست اعضا (<span id="participants-count">0</span>)</span>
+          </div>
+          <div id="participants-list" class="participants-list"></div>
+        </div>
+
+        <div class="sidebar-panel chat-panel">
+          <div class="panel-header">
+            <span>💬 چت عمومی</span>
+            <button id="btn-toggle-chat-all" class="mini-btn hidden" title="بستن/باز کردن چت برای همه">🔓 باز</button>
+          </div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" placeholder="پیام خود را بنویسید..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">ارسال</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- بخش مرکزی: ویدیوها + تخته سفید / فایل -->
+      <main class="bbb-stage-area">
+        <!-- نوار دوربین‌ها و صدا -->
+        <div id="video-dock" class="video-dock"></div>
+        <div id="audio-container" class="hidden"></div>
+
+        <!-- کانتینر بوم اصلی (تخته یا فایل) -->
+        <div class="stage-wrapper">
+          <!-- نوار ابزار پیشرفته تخته سفید (فقط برای معلم) -->
+          <div id="wb-toolbar" class="wb-toolbar hidden">
+            <div class="tool-group">
+              <button class="tool-btn active" data-tool="pen" title="قلم">✏️</button>
+              <button class="tool-btn" data-tool="highlighter" title="هایلایتر">🖍️</button>
+              <button class="tool-btn" data-tool="text" title="نوشتن متن">🔤</button>
+              <button class="tool-btn" data-tool="line" title="خط صاف">📏</button>
+              <button class="tool-btn" data-tool="arrow" title="فلش">➡️</button>
+              <button class="tool-btn" data-tool="rect" title="مستطیل">⬜</button>
+              <button class="tool-btn" data-tool="circle" title="دایره">⭕</button>
+              <button class="tool-btn" data-tool="triangle" title="مثلث">🔺</button>
+              <button class="tool-btn" data-tool="eraser" title="پاک‌کن">🧽</button>
+              <button class="tool-btn" data-tool="laser" title="لیزر پوینتر">🔴</button>
+            </div>
+            <div class="tool-group">
+              <input type="color" id="wb-color" value="#1e293b" title="رنگ" />
+              <select id="wb-size" title="ضخامت">
+                <option value="2">نازک</option>
+                <option value="5" selected>متوسط</option>
+                <option value="10">ضخیم</option>
+                <option value="18">خیلی ضخیم</option>
+              </select>
+              <select id="wb-bg-select" title="پس‌زمینه تخته">
+                <option value="plain">ساده</option>
+                <option value="grid">شطرنجی</option>
+                <option value="lined">خط‌دار</option>
+              </select>
+            </div>
+            <div class="tool-group">
+              <button id="wb-undo" class="tool-btn" title="بازگشت">↩️</button>
+              <button id="wb-redo" class="tool-btn" title="جلو">↪️</button>
+              <button id="wb-clear" class="tool-btn danger" title="پاک کردن کل صفحه">🗑️</button>
+            </div>
+          </div>
+
+          <!-- صحنه نمایش تخته یا فایل -->
+          <div id="presentation-box" class="presentation-box bg-plain">
+            <!-- لایه نمایش فایل آپلود شده (PDF / DOCX / Image / Text) -->
+            <div id="file-viewer-layer" class="file-viewer-layer hidden">
+              <canvas id="pdf-render-canvas" class="hidden"></canvas>
+              <img id="image-render-view" class="hidden" alt="Uploaded Slide" />
+              <div id="doc-html-container" class="doc-html-container hidden">
+                <div id="doc-html-inner" class="doc-html-inner"></div>
+              </div>
+              <div id="doc-fallback-card" class="doc-fallback-card hidden">
+                <h4 id="doc-fallback-name"></h4>
+                <pre id="doc-fallback-text"></pre>
+                <a id="doc-download-link" target="_blank" class="btn btn-primary">دانلود فایل اصلی</a>
+              </div>
+            </div>
+
+            <!-- لایه نقاشی و نوشتن (هم روی تخته سفید و هم روی فایل آپلودشده) -->
+            <canvas id="annotation-canvas" width="1600" height="900"></canvas>
+            <div id="laser-dot" class="laser-dot hidden"></div>
+            <input type="text" id="canvas-text-input" class="canvas-text-input hidden" placeholder="بنویسید و Enter بزنید..." />
+          </div>
+
+          <!-- کنترل صفحات تخته یا صفحات فایل -->
+          <div class="stage-footer">
+            <div id="stage-indicator" class="stage-indicator">تخته سفید - صفحه ۱</div>
+            <div id="page-controls" class="page-controls hidden">
+              <button id="btn-prev-page" class="mini-btn">◀ صفحه قبل</button>
+              <span id="page-number-label">1</span>
+              <button id="btn-next-page" class="mini-btn">صفحه بعد ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- نوار کنترل پایین (۴ دکمه اصلی معلم / دکمه‌های دانش‌آموز) -->
+        <div class="bbb-controls-dock">
+          <!-- دکمه‌های معلم (دقیقاً ۴ دکمه درخواستی) -->
+          <div id="teacher-dock-buttons" class="dock-group hidden">
+            <button id="btn-whiteboard" class="dock-btn active">
+              <span class="dock-icon">📝</span>
+              <span>تخته سفید</span>
+            </button>
+            <button id="btn-upload-file" class="dock-btn">
+              <span class="dock-icon">📁</span>
+              <span>آپلود فایل</span>
+            </button>
+            <button id="btn-teacher-mic" class="dock-btn">
+              <span class="dock-icon">🎙️</span>
+              <span>میکروفون</span>
+            </button>
+            <button id="btn-teacher-cam" class="dock-btn">
+              <span class="dock-icon">📷</span>
+              <span>دوربین</span>
+            </button>
+          </div>
+
+          <!-- دکمه‌های دانش‌آموز -->
+          <div id="student-dock-buttons" class="dock-group hidden">
+            <button id="btn-raise-hand" class="dock-btn">
+              <span class="dock-icon">✋</span>
+              <span>بالا بردن دست</span>
+            </button>
+            <button id="btn-student-mic" class="dock-btn locked" disabled title="نیازمند اجازه معلم">
+              <span class="dock-icon">🔒</span>
+              <span>میکروفون (قفل)</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- مودال آپلود و مدیریت فایل‌ها -->
+    <div id="files-modal" class="modal hidden">
+      <div class="modal-box wide">
+        <h3>📁 آپلود و مدیریت فایل‌های کلاس</h3>
+        <p>پسوندهای مجاز: PDF, DOCX, DOC, TXT, PNG, JPG, PPTX و ... (امکان نقاشی و نوشتن روی فایل وجود دارد)</p>
+        <form id="file-upload-form" class="upload-area">
+          <input type="file" id="class-file-input" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp,.ppt,.pptx" required />
+          <button type="submit" class="btn btn-primary">آپلود و نمایش روی تخته</button>
+        </form>
+        <div id="upload-status" class="hint-text"></div>
+        <h4>فایل‌های آپلود شده در این کلاس:</h4>
+        <div id="uploaded-files-list" class="uploaded-files-list"></div>
+        <div class="modal-actions">
+          <button type="button" id="close-files-modal" class="btn btn-ghost">بستن</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>

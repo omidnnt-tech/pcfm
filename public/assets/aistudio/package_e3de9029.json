@@ -1,0 +1,14 @@
+{
+  "name": "bbb-persian-classroom",
+  "version": "1.0.0",
+  "description": "BigBlueButton-like live classroom in Persian with Whiteboard, File Annotation, WebRTC, and Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.7.5"
+  }
+}

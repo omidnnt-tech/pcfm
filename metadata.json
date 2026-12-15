@@ -1,0 +1,6 @@
+{
+  "name": "کلاس آنلاین هوشمند | سامانه آموزش مجازی",
+  "description": "پلتفرم آموزش زنده با تخته سفید پیشرفته، حاشیه‌نویسی فایل، نظرسنجی لحظه‌ای، ارتباط صوتی و تصویری WebRTC و پنل مدیریت",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
